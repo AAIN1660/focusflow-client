@@ -15,8 +15,15 @@ export function RegisterPage() {
     try {
       await register(email, password)
       navigate('/')
-    } catch {
-      setError('Could not register. Email may already be in use.')
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Registration failed'
+      if (message.toLowerCase().includes('already')) {
+        setError('That email is already registered. Try logging in instead.')
+      } else if (message === 'Failed to fetch' || message === 'Request failed') {
+        setError('Cannot reach the server. Check VITE_API_URL and CLIENT_URL settings.')
+      } else {
+        setError(message)
+      }
     }
   }
 
